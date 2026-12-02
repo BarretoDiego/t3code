@@ -7,7 +7,7 @@ jobs:
     platform: linux/amd64
     image: t3code-builder:1
     cpus: 6
-    memory: 5g
+    memory: 9g
     timeout: 60m
     steps:
       - name: Dependências
@@ -80,7 +80,7 @@ deploy:
     needs: [mac, linux, android]
     image: t3code-builder:1
     secrets: [github_token, android_keystore, android_credentials]
-    on: {branches: [main]}
+    on: { branches: [main] }
     timeout: 30m
     steps:
       - name: Conferir versões
