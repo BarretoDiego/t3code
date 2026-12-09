@@ -12,6 +12,7 @@ import {
   type ThreadNestingRow,
   type ThreadNestingSummary,
 } from "@t3tools/client-runtime/state/thread-nesting";
+import { hasUnseenCompletion } from "@t3tools/client-runtime/state/thread-status";
 import type { ScopedThreadRef } from "@t3tools/contracts";
 import { useNavigate } from "@tanstack/react-router";
 import { part, plural, T, useGT, useMessages, Var } from "gt-react";
@@ -29,7 +30,7 @@ import { openSideThread } from "../../lib/sideChatPane";
 import { cn, isMacPlatform } from "../../lib/utils";
 import { buildThreadRouteParams } from "../../threadRoutes";
 import { useUiStateStore } from "../../uiStateStore";
-import { hasUnseenCompletion, resolveThreadLastVisitedAt } from "../Sidebar.logic";
+import { resolveThreadLastVisitedAt } from "../Sidebar.logic";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { useSidebar } from "../ui/sidebar";
 import {
