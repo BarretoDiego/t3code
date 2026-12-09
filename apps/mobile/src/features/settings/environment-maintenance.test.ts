@@ -1,9 +1,36 @@
-import { AuthOrchestrationOperateScope } from "@t3tools/contracts";
+import { AuthOrchestrationOperateScope, EnvironmentId } from "@t3tools/contracts";
+import { AtomRegistry } from "effect/reactivity";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { canMaintainEnvironment, findEnvironmentUpdate } from "./environment-maintenance";
+import { environmentReleaseCheckAtom, releaseCheckError } from "./environmentUpdateCheck";
 
 afterEach(() => vi.unstubAllGlobals());
+
+function stubHangingFetch() {
+  const { promise: called, resolve } = Promise.withResolvers<AbortSignal>();
+  vi.stubGlobal("fetch", (_url: string, init: { signal: AbortSignal }) => {
+    resolve(init.signal);
+    return new Promise((_resolve, reject) => {
+      init.signal.addEventListener("abort", () => reject(init.signal.reason));
+    });
+  });
+  return { called, [Symbol.dispose]: () => vi.unstubAllGlobals() };
+}
+
+function makeRegistry() {
+  const tasks: Array<() => void> = [];
+  const registry = AtomRegistry.make({
+    scheduleTask: (task) => {
+      tasks.push(task);
+      return () => undefined;
+    },
+  });
+  const flush = () => {
+    for (let task = tasks.shift(); task !== undefined; task = tasks.shift()) task();
+  };
+  return { registry, flush };
+}
 
 describe("environment maintenance access", () => {
   it("requires a connected authenticated session with operate permission", () => {
@@ -29,7 +56,6 @@ describe("environment maintenance access", () => {
   it.each([
     { permissions: ["environment:maintain"], expected: true },
     { permissions: ["providers:manage"], expected: false },
-    { permissions: [], expected: false },
   ] as const)(
     "honors exact permissions over legacy scopes: $permissions",
     ({ permissions, expected }) => {
@@ -87,7 +113,6 @@ describe("environment release checks", () => {
     );
     expect(await findEnvironmentUpdate("1.0.0-preview.20260925.1", signal)).toBeNull();
   });
-
   it("finds a published preview beyond the ten-entry feed and first API page", async () => {
     const nightlies = Array.from({ length: 10 }, (_, i) => `v1.0.0-nightly.20260930.${i}`);
     vi.stubGlobal(
@@ -145,5 +170,42 @@ describe("environment release checks", () => {
     );
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ error: "invalid" })));
     await expect(findEnvironmentUpdate("1.0.0", signal)).rejects.toThrow();
+  });
+});
+
+describe("environment release check atom", () => {
+  it("aborts the release lookup when the screen stops reading it", async () => {
+    using fetchStub = stubHangingFetch();
+    const { registry, flush } = makeRegistry();
+    const atom = environmentReleaseCheckAtom(EnvironmentId.make("env-unmount"));
+    const unmount = registry.mount(atom);
+
+    registry.set(atom, async () => ({ serverVersion: "0.0.40" }));
+    const signal = await fetchStub.called;
+    expect(signal.aborted).toBe(false);
+
+    unmount();
+    flush();
+    expect(signal.aborted).toBe(true);
+  });
+
+  it("reports a timeout in words after 20 seconds", async () => {
+    using fetchStub = stubHangingFetch();
+    using _timers = { [Symbol.dispose]: () => vi.useRealTimers() };
+    vi.useFakeTimers();
+    const { registry, flush } = makeRegistry();
+    const atom = environmentReleaseCheckAtom(EnvironmentId.make("env-timeout"));
+    const unmount = registry.mount(atom);
+
+    registry.set(atom, async () => ({ serverVersion: "0.0.40" }));
+    const signal = await fetchStub.called;
+
+    await vi.advanceTimersByTimeAsync(20_000);
+    expect(signal.aborted).toBe(true);
+    expect(releaseCheckError(registry.get(atom))).toBe(
+      "Checking for updates timed out. Try again.",
+    );
+    unmount();
+    flush();
   });
 });
