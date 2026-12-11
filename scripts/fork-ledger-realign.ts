@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// @effect-diagnostics nodeBuiltinImport:off globalDate:off globalConsole:off - Standalone one-time repair; it must run with a bare Node (>= 24.2) on hosts without a checkout.
+// oxlint-disable effecttsgo/node-builtin-import, effecttsgo/global-date, effecttsgo/global-console -- Standalone one-time repair; it must run with a bare Node (>= 24.2) on hosts without a checkout.
 import * as NodeFS from "node:fs";
 import * as NodePath from "node:path";
 import * as NodeSqlite from "node:sqlite";

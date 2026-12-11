@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - Reads the server's migration manifest as text.
+// oxlint-disable effecttsgo/node-builtin-import -- Reads the server's migration manifest as text.
 import * as NodeFS from "node:fs";
 import { describe, expect, it } from "vite-plus/test";
 
