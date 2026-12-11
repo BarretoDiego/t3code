@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off globalConsole:off - electron-builder calls this hook as a plain async function, outside any Effect runtime.
+// oxlint-disable effecttsgo/node-builtin-import, effecttsgo/global-console -- electron-builder calls this hook as a plain async function, outside any Effect runtime.
 import * as NodeChildProcess from "node:child_process";
 import * as NodeCrypto from "node:crypto";
 import * as NodeFS from "node:fs";
