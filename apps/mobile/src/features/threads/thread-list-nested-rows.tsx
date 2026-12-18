@@ -16,10 +16,7 @@ import { RowPressable } from "../../components/ui/RowPressable";
 import { useNowAfter } from "../../lib/clock";
 import { cn } from "../../lib/cn";
 import { useWorkspacePaneState } from "../layout/adaptive-workspace-context";
-import {
-  selectedThreadRowColors,
-  THREAD_LIST_V2_ROW_DIVIDERS,
-} from "./thread-list-v2-row-appearance";
+import { selectedThreadRowColors, THREAD_LIST_ROW_DIVIDERS } from "./thread-list-row-appearance";
 import type { ThreadListNestedListItem, ThreadListNestedSummary } from "./threadListNestingTypes";
 import { setThreadListNestedExpanded } from "./use-thread-list-nesting";
 
@@ -30,7 +27,7 @@ const SIGNAL_CLASS_NAME: Record<ThreadNestingSignal, string> = {
   working: "text-adaptive-sky-600-400",
 };
 
-/** The text colors `getThreadListV2RowAppearance` gives a row, without its theme-derived styles. */
+/** The text colors `getThreadListRowAppearance` gives a row, without its theme-derived styles. */
 function nestedRowAppearance(sidebarPane: boolean) {
   return {
     interactionClassName: sidebarPane ? "bg-thread-hover" : "bg-row-hover",
@@ -269,7 +266,7 @@ export const ThreadListNestedThreadRow = memo(function ThreadListNestedThreadRow
           </Text>
         </View>
       </View>
-      {!sidebarPane && THREAD_LIST_V2_ROW_DIVIDERS && props.showTrailingDivider === true ? (
+      {!sidebarPane && THREAD_LIST_ROW_DIVIDERS && props.showTrailingDivider === true ? (
         <View className="ml-5 h-px bg-border-subtle" />
       ) : null}
     </RowPressable>
@@ -317,7 +314,7 @@ export const ThreadListNestedMoreRow = memo(function ThreadListNestedMoreRow(pro
           </Text>
         </View>
       </View>
-      {!sidebarPane && THREAD_LIST_V2_ROW_DIVIDERS && props.showTrailingDivider === true ? (
+      {!sidebarPane && THREAD_LIST_ROW_DIVIDERS && props.showTrailingDivider === true ? (
         <View className="ml-5 h-px bg-border-subtle" />
       ) : null}
     </Pressable>
@@ -361,7 +358,7 @@ export const ThreadListNestedSettledRow = memo(function ThreadListNestedSettledR
           </Text>
         </View>
       </View>
-      {!sidebarPane && THREAD_LIST_V2_ROW_DIVIDERS && props.showTrailingDivider === true ? (
+      {!sidebarPane && THREAD_LIST_ROW_DIVIDERS && props.showTrailingDivider === true ? (
         <View className="ml-5 h-px bg-border-subtle" />
       ) : null}
     </Pressable>
@@ -378,7 +375,7 @@ export function ThreadListNestedListRow(props: {
 }) {
   const { item, pane } = props;
   switch (item.type) {
-    case "v2-nested-thread":
+    case "list-nested-thread":
       return (
         <ThreadListNestedThreadRow
           thread={item.thread}
@@ -392,7 +389,7 @@ export function ThreadListNestedListRow(props: {
           onSelectThread={props.onSelectThread}
         />
       );
-    case "v2-nested-more":
+    case "list-nested-more":
       return (
         <ThreadListNestedMoreRow
           groupKey={item.groupKey}
@@ -403,7 +400,7 @@ export function ThreadListNestedListRow(props: {
           onShowAll={props.onShowAll}
         />
       );
-    case "v2-nested-settled":
+    case "list-nested-settled":
       return (
         <ThreadListNestedSettledRow
           groupKey={item.groupKey}

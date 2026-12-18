@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 
 import { appAtomRegistry } from "../../state/atom-registry";
 import { environmentThreadShells } from "../../state/threads";
-import type { ThreadListV2ListItem } from "./threadListV2";
+import type { ThreadListRowItem } from "./threadList";
 import { withThreadListNesting } from "./threadListNesting";
 
 /**
@@ -25,7 +25,7 @@ export function setThreadListNestedExpanded(key: string, expanded: boolean) {
 
 /** Adds subagent rows under their parents; a search lists only matching top-level threads. */
 export function useThreadListNesting(input: {
-  readonly items: ReadonlyArray<ThreadListV2ListItem>;
+  readonly items: ReadonlyArray<ThreadListRowItem>;
   readonly selectedThreadKey: string | null;
   readonly searchQuery: string;
 }) {

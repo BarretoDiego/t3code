@@ -5,12 +5,12 @@ import { describe, expect, it } from "vite-plus/test";
 import { makeThreadShellFixture } from "../../test-fixtures";
 import { threadJumpTarget } from "../keyboard/threadKeyboardShortcuts";
 import {
-  buildThreadListV2Items,
-  buildThreadListV2ListItems,
-  isThreadListV2ListItem,
-  threadListV2ListItemsAreEqual,
-  type ThreadListV2ListItem,
-} from "./threadListV2";
+  buildThreadListItems,
+  buildThreadListRowItems,
+  isThreadListRowItem,
+  threadListRowsAreEqual,
+  type ThreadListRowItem,
+} from "./threadList";
 import { withThreadListNesting } from "./threadListNesting";
 
 const environmentId = EnvironmentId.make("environment-1");
@@ -65,15 +65,15 @@ function listRows(
     readonly showAllKeys?: ReadonlySet<string>;
     readonly selectedThreadKey?: string | null;
   } = {},
-): ReadonlyArray<ThreadListV2ListItem> {
-  const layout = buildThreadListV2Items({
+): ReadonlyArray<ThreadListRowItem> {
+  const layout = buildThreadListItems({
     threads,
     environmentId: null,
     searchQuery: "",
     now: NOW,
     settledShelfExpanded: true,
   });
-  const items = buildThreadListV2ListItems({
+  const items = buildThreadListRowItems({
     items: layout.items,
     pendingTasks: [],
     snoozedCount: layout.snoozedCount,
@@ -91,13 +91,13 @@ function listRows(
   });
 }
 
-const describeRows = (rows: ReadonlyArray<ThreadListV2ListItem>) =>
+const describeRows = (rows: ReadonlyArray<ThreadListRowItem>) =>
   rows.map((row) =>
-    row.type === "v2-thread"
+    row.type === "list-thread"
       ? row.item.thread.id
-      : row.type === "v2-nested-thread"
+      : row.type === "list-nested-thread"
         ? `${"> ".repeat(row.depth)}${row.thread.id}`
-        : row.type === "v2-nested-more"
+        : row.type === "list-nested-more"
           ? `${"> ".repeat(row.depth)}+${row.hiddenCount}`
           : row.type,
   );
@@ -110,9 +110,9 @@ describe("subagent threads nested under their parent", () => {
 
     expect(describeRows(rows)).toEqual(["fork", "root", "> child", "> > grandchild"]);
     // Only top-level rows have a jump number.
-    expect(threadJumpTarget(rows, "thread.jump.2")).toMatchObject({ type: "v2-thread" });
+    expect(threadJumpTarget(rows, "thread.jump.2")).toMatchObject({ type: "list-thread" });
     expect(threadJumpTarget(rows, "thread.jump.3")).toBeNull();
-    expect(rows.every(isThreadListV2ListItem)).toBe(true);
+    expect(rows.every(isThreadListRowItem)).toBe(true);
   });
 
   it("folds finished subagents away but still reports them on the parent", () => {
@@ -160,10 +160,10 @@ describe("subagent threads nested under their parent", () => {
     const busy = subagentOf(root, "busy", working);
     const threads = [root, done, busy];
     const folded = listRows(threads);
-    expect(describeRows(folded)).toEqual(["root", "> busy", "v2-nested-settled"]);
+    expect(describeRows(folded)).toEqual(["root", "> busy", "list-nested-settled"]);
     const header = folded.at(-1)!;
     expect(header).toMatchObject({
-      type: "v2-nested-settled",
+      type: "list-nested-settled",
       count: 1,
       expanded: false,
       groupKey: `${environmentId}:root:settled`,
@@ -171,10 +171,10 @@ describe("subagent threads nested under their parent", () => {
     const expanded = listRows(threads, {
       expandedOverrides: { [`${environmentId}:root:settled`]: true },
     });
-    expect(describeRows(expanded)).toEqual(["root", "> busy", "v2-nested-settled", "> done"]);
-    const openHeader = expanded.find((row) => row.type === "v2-nested-settled")!;
-    expect(threadListV2ListItemsAreEqual(header, openHeader)).toBe(false);
-    expect(threadListV2ListItemsAreEqual(header, { ...header })).toBe(true);
+    expect(describeRows(expanded)).toEqual(["root", "> busy", "list-nested-settled", "> done"]);
+    const openHeader = expanded.find((row) => row.type === "list-nested-settled")!;
+    expect(threadListRowsAreEqual(header, openHeader)).toBe(false);
+    expect(threadListRowsAreEqual(header, { ...header })).toBe(true);
   });
 
   it("never nests side chats or archived subagents", () => {
@@ -239,14 +239,14 @@ describe("subagent threads nested under their parent", () => {
     const before = listRows([root, child]);
     const unrelated = listRows([root, child, fork]);
     const asking = listRows([root, { ...child, hasPendingApprovals: true }]);
-    const parentRow = (rows: ReadonlyArray<ThreadListV2ListItem>) =>
-      rows.find((row) => row.type === "v2-thread" && row.item.thread.id === root.id)!;
-    const childRow = (rows: ReadonlyArray<ThreadListV2ListItem>) =>
-      rows.find((row) => row.type === "v2-nested-thread")!;
+    const parentRow = (rows: ReadonlyArray<ThreadListRowItem>) =>
+      rows.find((row) => row.type === "list-thread" && row.item.thread.id === root.id)!;
+    const childRow = (rows: ReadonlyArray<ThreadListRowItem>) =>
+      rows.find((row) => row.type === "list-nested-thread")!;
 
-    expect(threadListV2ListItemsAreEqual(parentRow(before), parentRow(unrelated))).toBe(true);
-    expect(threadListV2ListItemsAreEqual(childRow(before), childRow(unrelated))).toBe(true);
-    expect(threadListV2ListItemsAreEqual(parentRow(before), parentRow(asking))).toBe(false);
-    expect(threadListV2ListItemsAreEqual(childRow(before), childRow(asking))).toBe(false);
+    expect(threadListRowsAreEqual(parentRow(before), parentRow(unrelated))).toBe(true);
+    expect(threadListRowsAreEqual(childRow(before), childRow(unrelated))).toBe(true);
+    expect(threadListRowsAreEqual(parentRow(before), parentRow(asking))).toBe(false);
+    expect(threadListRowsAreEqual(childRow(before), childRow(asking))).toBe(false);
   });
 });

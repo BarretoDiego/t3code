@@ -1,6 +1,6 @@
 import type { OrchestrationV2ThreadShell, ThreadId } from "@t3tools/contracts";
 import { backgroundWorkHoldsCompletion } from "@t3tools/shared/orchestrationV2PendingBackgroundWork";
-import { mFallback, msg, type M, type Msg } from "gt-i18n";
+import { mSource, msg, type M, type Msg } from "gt-i18n";
 
 import type { EnvironmentThreadShell, ThreadRuntimeSummary } from "./models.ts";
 import { effectiveSnoozed } from "./threadSettled.ts";
@@ -563,7 +563,7 @@ export function resolveSubthreadStatusLabel(
   > &
     Pick<ThreadNestingThread, "subagentRunning">,
   now: string,
-  resolve: M = mFallback,
+  resolve: M = mSource,
 ): string {
   const runtimeStatus = thread.runtime?.status;
   const runStatus =
