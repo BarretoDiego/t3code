@@ -11,7 +11,7 @@ export interface ThreadListNestedSummary {
 
 /** A subagent thread drawn indented under its parent. */
 export interface ThreadListNestedThreadItem {
-  readonly type: "v2-nested-thread";
+  readonly type: "list-nested-thread";
   readonly key: string;
   readonly thread: EnvironmentThreadShell;
   /** `environmentId:threadId`, the key its own expansion is stored under. */
@@ -26,7 +26,7 @@ export interface ThreadListNestedThreadItem {
 
 /** Stands in for the quiet subagents a long list leaves out. */
 export interface ThreadListNestedMoreItem {
-  readonly type: "v2-nested-more";
+  readonly type: "list-nested-more";
   readonly key: string;
   readonly groupKey: string;
   readonly depth: number;
@@ -36,7 +36,7 @@ export interface ThreadListNestedMoreItem {
 
 /** The collapsible group of a parent's settled subagents. */
 export interface ThreadListNestedSettledItem {
-  readonly type: "v2-nested-settled";
+  readonly type: "list-nested-settled";
   readonly key: string;
   readonly groupKey: string;
   readonly depth: number;
@@ -54,9 +54,9 @@ export function isThreadListNestedListItem(value: {
   readonly type: string;
 }): value is ThreadListNestedListItem {
   return (
-    value.type === "v2-nested-thread" ||
-    value.type === "v2-nested-more" ||
-    value.type === "v2-nested-settled"
+    value.type === "list-nested-thread" ||
+    value.type === "list-nested-more" ||
+    value.type === "list-nested-settled"
   );
 }
 
@@ -81,9 +81,9 @@ export function threadListNestedListItemsAreEqual(
 ): boolean {
   if (!isThreadListNestedListItem(previous)) return false;
   switch (item.type) {
-    case "v2-nested-thread":
+    case "list-nested-thread":
       return (
-        previous.type === "v2-nested-thread" &&
+        previous.type === "list-nested-thread" &&
         previous.key === item.key &&
         previous.thread === item.thread &&
         previous.rootThread === item.rootThread &&
@@ -91,17 +91,17 @@ export function threadListNestedListItemsAreEqual(
         previous.showTrailingDivider === item.showTrailingDivider &&
         threadListNestedSummariesAreEqual(previous.nested, item.nested)
       );
-    case "v2-nested-more":
+    case "list-nested-more":
       return (
-        previous.type === "v2-nested-more" &&
+        previous.type === "list-nested-more" &&
         previous.key === item.key &&
         previous.depth === item.depth &&
         previous.hiddenCount === item.hiddenCount &&
         previous.showTrailingDivider === item.showTrailingDivider
       );
-    case "v2-nested-settled":
+    case "list-nested-settled":
       return (
-        previous.type === "v2-nested-settled" &&
+        previous.type === "list-nested-settled" &&
         previous.key === item.key &&
         previous.depth === item.depth &&
         previous.count === item.count &&

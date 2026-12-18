@@ -9,7 +9,7 @@ import {
 } from "@t3tools/client-runtime/state/thread-nesting";
 
 import type { ThreadListNestedSummary } from "./threadListNestingTypes";
-import type { ThreadListV2ListItem } from "./threadListV2";
+import type { ThreadListRowItem } from "./threadList";
 
 export {
   isThreadListNestedListItem,
@@ -34,12 +34,12 @@ const NO_KEYS: ReadonlySet<string> = new Set<string>();
  * row. `threads` is every loaded shell, subagents included; side chats never nest.
  */
 export function withThreadListNesting(input: {
-  readonly items: ReadonlyArray<ThreadListV2ListItem>;
+  readonly items: ReadonlyArray<ThreadListRowItem>;
   readonly threads: ReadonlyArray<EnvironmentThreadShell>;
   readonly expandedOverrides: Readonly<Record<string, boolean>>;
   readonly showAllKeys: ReadonlySet<string>;
   readonly selectedThreadKey: string | null;
-}): ReadonlyArray<ThreadListV2ListItem> {
+}): ReadonlyArray<ThreadListRowItem> {
   const nesting = buildThreadNesting({
     threads: markRunningSubagents(input.threads),
     isListed: (thread) => thread.archivedAt === null && thread.lineage.sideChat !== true,
@@ -52,9 +52,9 @@ export function withThreadListNesting(input: {
           input.selectedThreadKey,
           ...threadNestingAncestorKeys(nesting, input.selectedThreadKey),
         ]);
-  const result: ThreadListV2ListItem[] = [];
+  const result: ThreadListRowItem[] = [];
   for (const item of input.items) {
-    if (item.type !== "v2-thread") {
+    if (item.type !== "list-thread") {
       result.push(item);
       continue;
     }
@@ -86,8 +86,8 @@ export function withThreadListNesting(input: {
       switch (row.kind) {
         case "thread":
           result.push({
-            type: "v2-nested-thread",
-            key: `v2-nested-thread:${row.key}`,
+            type: "list-nested-thread",
+            key: `list-nested-thread:${row.key}`,
             thread: row.thread,
             threadKey: row.key,
             rootThread: item.item.thread,
@@ -98,8 +98,8 @@ export function withThreadListNesting(input: {
           break;
         case "more":
           result.push({
-            type: "v2-nested-more",
-            key: `v2-nested-more:${row.key}`,
+            type: "list-nested-more",
+            key: `list-nested-more:${row.key}`,
             groupKey: row.parentKey,
             depth: row.depth,
             hiddenCount: row.hiddenCount,
@@ -108,8 +108,8 @@ export function withThreadListNesting(input: {
           break;
         case "settled":
           result.push({
-            type: "v2-nested-settled",
-            key: `v2-nested-settled:${row.key}`,
+            type: "list-nested-settled",
+            key: `list-nested-settled:${row.key}`,
             groupKey: row.key,
             depth: row.depth,
             count: row.count,
