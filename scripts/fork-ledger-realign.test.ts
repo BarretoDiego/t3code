@@ -75,9 +75,11 @@ describe("planRealign", () => {
       new URL("../apps/server/src/persistence/Migrations.ts", import.meta.url),
       "utf8",
     );
-    const manifest = [...source.matchAll(/^\s+\[(\d+), "(\w+)", Migration\d+\],$/gm)].map(
-      ([, id, name]) => [Number(id), name],
-    );
+    const manifest = [
+      ...source.matchAll(
+        /\[\s*(\d+),\s*"(\w+)",\s*\(\)\s*=>\s*import\("\.\/Migrations\/\d+_\w+\.ts"\),?\s*\]/g,
+      ),
+    ].map(([, id, name]) => [Number(id), name]);
     // Later upstream migrations only extend what the runner applies after the rewrite.
     expect(manifest.length).toBeGreaterThanOrEqual(UPSTREAM_MIGRATIONS.length);
     expect(UPSTREAM_MIGRATIONS).toEqual(manifest.slice(0, UPSTREAM_MIGRATIONS.length));
