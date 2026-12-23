@@ -2,15 +2,13 @@ import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell
 import { EnvironmentId, ProviderInstanceId, ThreadId } from "@t3tools/contracts";
 import { describe, expect, it } from "vite-plus/test";
 
-import { makeThreadShellFixture } from "../../test-fixtures";
-import { threadJumpTarget } from "../keyboard/threadKeyboardShortcuts";
 import {
   buildThreadListItems,
   buildThreadListRowItems,
-  isThreadListRowItem,
-  threadListRowsAreEqual,
-  type ThreadListRowItem,
-} from "./threadList";
+} from "@t3tools/client-runtime/state/thread-list";
+import { makeThreadShellFixture } from "../../test-fixtures";
+import { threadJumpTarget } from "../keyboard/threadKeyboardShortcuts";
+import { isThreadListRowItem, threadListRowsAreEqual, type ThreadListRowItem } from "./threadList";
 import { withThreadListNesting } from "./threadListNesting";
 
 const environmentId = EnvironmentId.make("environment-1");

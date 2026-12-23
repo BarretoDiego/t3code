@@ -25,7 +25,7 @@ it.layer(NodeServices.layer)("fork release desktop build", (it) => {
       const configured = { T3CODE_DESKTOP_MAC_SELF_SIGN_P12: "cDEy" };
       const unsigned = yield* macConfig(false, {});
       const fork = yield* macConfig(false, configured);
-      assert.match(String(fork.afterPack), /scripts\/prepare-server-compile-cache\.cjs$/);
+      assert.match(String(fork.afterPack), /scripts\/macos-after-pack\.ts$/);
       assert.propertyVal(fork.electronFuses, "resetAdHocDarwinSignature", false);
       assert.propertyVal(fork.electronFuses, "enableNodeCliInspectArguments", false);
       assert.propertyVal(fork.mac, "identity", "-");
