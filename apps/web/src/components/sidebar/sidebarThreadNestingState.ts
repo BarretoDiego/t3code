@@ -5,7 +5,7 @@ import {
   type ThreadNestingNode,
   type ThreadNestingSummary,
 } from "@t3tools/client-runtime/state/thread-nesting";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
