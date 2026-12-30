@@ -1,5 +1,6 @@
-import { AuthOrchestrationOperateScope, EnvironmentId } from "@t3tools/contracts";
-import { AtomRegistry } from "effect/reactivity";
+import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { mSource } from "gt-react-native";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 

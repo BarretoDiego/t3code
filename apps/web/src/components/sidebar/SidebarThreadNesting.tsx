@@ -13,7 +13,7 @@ import {
   type ThreadNestingSummary,
 } from "@t3tools/client-runtime/state/thread-nesting";
 import { hasUnseenCompletion } from "@t3tools/client-runtime/state/thread-status";
-import type { ScopedThreadRef } from "@t3tools/contracts";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { useNavigate } from "@tanstack/react-router";
 import { part, plural, T, useGT, useMessages, Var } from "gt-react";
 import { ChevronDownIcon, ChevronRightIcon, CornerDownRightIcon } from "lucide-react";
