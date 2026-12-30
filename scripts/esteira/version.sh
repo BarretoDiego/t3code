@@ -13,10 +13,21 @@ published="$(curl -fsSL "https://api.github.com/repos/BarretoDiego/t3code/releas
 if [ "$published" -ge "$run" ]; then
   run=$((published + 1))
 fi
-meta="$(node scripts/resolve-nightly-release.ts --date "$(date -u +%Y%m%d)" --run-number "$run" --sha "$ESTEIRA_COMMIT")"
+meta="$(node -e '
+const { prereleaseVersion } = require("./.github/scripts/release-version.cjs");
+const { version: desktopVersion } = require("./apps/desktop/package.json");
+const meta = prereleaseVersion({
+  channel: "nightly",
+  desktopVersion,
+  date: new Date().toISOString(),
+  runNumber: Number(process.argv[1]),
+  sha: process.argv[2],
+});
+for (const [k, v] of Object.entries(meta)) console.log(`${k}=${v}`);
+' "$run" "$ESTEIRA_COMMIT")"
 val() { printf '%s\n' "$meta" | sed -n "s/^$1=//p" | head -1; }
 version="$(val version)"; tag="$(val tag)"; name="$(val name)"
-[ -n "$version" ] && [ -n "$tag" ] || { echo "resolve-nightly-release sem versão: $meta" >&2; exit 1; }
+[ -n "$version" ] && [ -n "$tag" ] || { echo "release-version sem versão: $meta" >&2; exit 1; }
 cat > .esteira-release.env <<ENV
 export T3_VERSION='$version'
 export T3_TAG='$tag'
